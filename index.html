@@ -313,6 +313,7 @@ input{border:0;background:none;outline:none}
 
 .logs{
   margin-top:10px;flex:1;min-height:0;display:flex;flex-direction:column;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
   padding:12px 15px 10px;border-radius:17px;border:1px solid var(--line);background:rgba(255,255,255,.022);
 }
 .logs-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
@@ -331,6 +332,7 @@ input{border:0;background:none;outline:none}
   background:rgba(255,255,255,.02);text-align:center;
   font-size:11.6px;font-weight:560;line-height:1.6;color:var(--muted);letter-spacing:-.01em;
 }
+.logs::-webkit-scrollbar{display:none}
 .empty b{color:#C2CBD7;font-weight:720}
 
 /* ---------- SETTINGS ---------- */
@@ -485,6 +487,32 @@ input{border:0;background:none;outline:none}
 .ember{transform-box:fill-box;transform-origin:center;animation:emberfloat 4.2s ease-in-out infinite}
 @keyframes emberfloat{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:.95;transform:translateY(-9px)}}
 
+@media (max-height:760px){
+  .dial,.dial svg{width:308px;height:308px}
+  .rm-time{font-size:58px}
+  .rm-sub,.rm-label{font-size:10px}
+  .guide{height:36px;font-size:12.4px}
+  .beats{margin-top:14px}
+  #s-burst .cta{margin-top:10px}
+  .cta.ghost{height:52px}
+  .hint{height:34px;margin-top:4px}
+  .shout{font-size:25px}
+  .cta.fire{height:68px;margin-top:10px}
+  .ftask{font-size:26px}
+  .gauge{padding:18px 18px 14px;margin-top:8px}
+  .gauge-time b{font-size:62px}
+  .gauge-time{margin-top:12px}
+  .leds{height:26px;margin-top:14px}
+  .fflow{width:300px;margin-top:4px}
+  .bars{height:118px}
+  .logtop,.settop{height:42px}
+  .banner{padding:13px 16px 12px}
+  .banner p{font-size:17px;margin-top:6px}
+  .chart{padding:11px 14px 7px}
+  #taskRows{max-height:158px}
+  .card{padding:13px 14px 12px;margin-top:8px}
+  .sfoot{padding-top:8px}
+}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
   .core-glow{animation:none;opacity:.95}
