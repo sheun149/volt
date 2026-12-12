@@ -262,6 +262,15 @@ input{border:0;background:none;outline:none}
 }
 .changetask svg{width:11px;height:11px;opacity:.75}
 .changetask:active{color:var(--ink-2);background:rgba(255,255,255,.04)}
+.stopmini{
+  display:flex;align-items:center;justify-content:center;gap:5px;margin:9px auto 0;flex:none;
+  height:30px;padding:0 12px;border-radius:9px;
+  font-size:11px;font-weight:620;color:#8E97A4;letter-spacing:-.01em;
+  border:1px dashed rgba(255,255,255,.16);background:rgba(255,255,255,.025);
+}
+.stopmini svg{width:10px;height:10px;opacity:.8}
+.stopmini[hidden]{display:none}
+.stopmini:active{color:#D9DEE6;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.06)}
 
 /* ---------- LOG ---------- */
 #s-log{
@@ -269,7 +278,7 @@ input{border:0;background:none;outline:none}
     radial-gradient(100% 28% at 84% -4%,rgba(245,158,11,.13) 0%,rgba(245,158,11,0) 62%),
     linear-gradient(180deg,#0D1018 0%,#0A0C11 56%,#07090D 100%);
 }
-#s-log .pad{padding-bottom:var(--bot)}
+#s-log .pad{padding-bottom:0;overflow:hidden}
 .logtop{display:flex;align-items:center;justify-content:space-between;height:46px;flex:none}
 .logtop h2{margin:0;font-size:21px;font-weight:830;letter-spacing:-.03em;word-spacing:.05em}
 .period{
@@ -334,6 +343,74 @@ input{border:0;background:none;outline:none}
 }
 .logs::-webkit-scrollbar{display:none}
 .empty b{color:#C2CBD7;font-weight:720}
+
+/* ---------- LOG · 내부 스크롤 · 월간 달력 ---------- */
+.logbody{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;padding-bottom:calc(var(--bot) - 8px);
+}
+.logbody::-webkit-scrollbar{display:none}
+#s-log .logs{flex:none;min-height:0;overflow:visible}
+
+.cal{
+  margin-top:10px;padding:13px 13px 11px;border-radius:17px;flex:none;
+  border:1px solid var(--line);background:rgba(255,255,255,.022);
+}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cal-title{font-size:12.5px;font-weight:780;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.cal-nav{
+  width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--ink-2);
+}
+.cal-nav svg{width:13px;height:13px}
+.cal-nav:active{background:rgba(245,158,11,.10);border-color:rgba(245,158,11,.4);color:#FFD08A}
+.cal-nav:disabled{opacity:.22}
+.cal-sum{margin:8px 0 0;font-size:10.6px;font-weight:560;line-height:1.4;color:var(--muted);letter-spacing:-.01em}
+.cal-sum b{color:#FFC45A;font-weight:800;font-variant-numeric:tabular-nums}
+.cal-sum b.ab{color:#95A0AE}
+.cal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:10px}
+.cal-wd span{text-align:center;font-size:9.4px;font-weight:640;color:#6C7684;letter-spacing:.02em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:3px}
+.cald{
+  position:relative;height:33px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  border-radius:9px;border:1px solid transparent;background:none;
+  font-size:11.4px;font-weight:640;color:#AAB4C1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;
+}
+.cald.is-blank{visibility:hidden;pointer-events:none}
+.cald .cdots{display:flex;align-items:center;justify-content:center;gap:3px;height:5px}
+.cald .cdots i{display:block;width:5px;height:5px;border-radius:50%}
+.cald .cdots i.done{background:var(--amber);box-shadow:0 0 7px rgba(245,158,11,.75)}
+.cald .cdots i.ab{width:5px;height:5px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.42)}
+.cald.has-done{color:#FFD8A0;font-weight:760;background:rgba(245,158,11,.07)}
+.cald.has-ab{color:#8B95A3}
+.cald.has-done.has-ab{color:#FFD8A0}
+.cald.is-today{border-color:rgba(255,255,255,.20);background:rgba(255,255,255,.04)}
+.cald.is-today.has-done{border-color:rgba(245,158,11,.34);background:rgba(245,158,11,.10)}
+.cald.is-sel{border-color:rgba(245,158,11,.62);background:rgba(245,158,11,.13);color:#FFD8A0}
+.cald:active{background:rgba(255,255,255,.07)}
+.cal-det{margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.cal-det[hidden]{display:none}
+.cal-det-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.cal-det-head span{font-size:11px;font-weight:740;color:var(--ink-2);letter-spacing:-.02em}
+.cal-det-head em{font-style:normal;font-size:9.6px;font-weight:560;color:var(--muted);font-variant-numeric:tabular-nums}
+.cal-det ul{list-style:none;margin:7px 0 0;padding:0}
+.cal-det li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.cal-det li:last-child{border-bottom:0;padding-bottom:1px}
+.cal-det .cd-time{width:33px;flex:none;font-size:9.5px;font-weight:620;color:#7A8492;font-variant-numeric:tabular-nums}
+.cal-det .cd-task{
+  flex:1;min-width:0;font-size:11.4px;font-weight:700;letter-spacing:-.02em;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cal-det .cd-tag{
+  flex:none;font-size:9.4px;font-weight:700;padding:3px 7px;border-radius:7px;letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;color:#FFD08A;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.26);
+}
+.cal-det li.is-ab .cd-task{color:#AEB8C4;font-weight:620}
+.cal-det li.is-ab .cd-tag{color:#98A2B0;background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.20)}
+.cal-det-empty{margin:8px 0 0;font-size:10.6px;font-weight:540;color:var(--muted);letter-spacing:-.01em}
+.lkw.is-ab{color:#7E8794;font-size:10px;font-weight:700;letter-spacing:.02em}
+.logs li.is-ab .log-b strong{color:#C2CBD7;font-weight:660}
 
 /* ---------- SETTINGS ---------- */
 #s-settings{
@@ -511,6 +588,10 @@ input{border:0;background:none;outline:none}
   .chart{padding:11px 14px 7px}
   #taskRows{max-height:158px}
   .card{padding:13px 14px 12px;margin-top:8px}
+  .cal{padding:11px 11px 9px}
+  .cal-sum{font-size:10.2px;margin-top:7px}
+  .cald{height:29px;font-size:10.8px}
+  .cal-det li{padding:6px 0}
   .sfoot{padding-top:8px}
 }
 @media (prefers-reduced-motion: reduce){
@@ -646,6 +727,11 @@ input{border:0;background:none;outline:none}
             <span class="pausetxt" id="pauseLabel">일시정지</span>
           </div>
 
+          <button class="stopmini" id="abortBtn" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            오늘 여기서 중단
+          </button>
+
           <button class="changetask" id="changeTask">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h11a4.5 4.5 0 0 1 0 9H9"/><path d="M7.5 4.5 4 8l3.5 3.5"/></svg>
             다른 과업으로 바꾸기
@@ -662,21 +748,35 @@ input{border:0;background:none;outline:none}
           <span class="period" id="period">이번 주</span>
         </div>
 
-        <div class="banner">
-          <span class="eyebrow">Weekly Output</span>
-          <p><b id="bannerPeak">에너지 피크 0번</b> <i>→</i> <b class="hot" id="bannerMin">딥워크 0분</b></p>
-          <div class="banner-foot"><span>오늘 <b id="todayKw">0 kW</b></span><span class="dot"></span><span>연속 <b id="streakStat">0일</b></span><span class="dot"></span><span id="weekRange">—</span></div>
-        </div>
+        <div class="logbody" id="logBody">
+          <div class="banner">
+            <span class="eyebrow">Weekly Output</span>
+            <p><b id="bannerPeak">에너지 피크 0번</b> <i>→</i> <b class="hot" id="bannerMin">딥워크 0분</b></p>
+            <div class="banner-foot"><span>오늘 <b id="todayKw">0 kW</b></span><span class="dot"></span><span>연속 <b id="streakStat">0일</b></span><span class="dot"></span><span id="weekRange">—</span></div>
+          </div>
 
-        <div class="chart">
-          <div class="chart-head"><span>요일별 쏟아낸 출력</span><span>최근 7일 · kW</span></div>
-          <div class="bars" id="bars"></div>
-        </div>
+          <div class="chart">
+            <div class="chart-head"><span>요일별 쏟아낸 출력</span><span>최근 7일 · kW</span></div>
+            <div class="bars" id="bars"></div>
+          </div>
 
-        <div class="logs">
-          <div class="logs-head"><span>최근 해치운 과업</span><span class="link" id="logCount">0건</span></div>
-          <ul id="logList"></ul>
-          <div class="empty" id="logEmpty"><b>아직 기록이 없어요.</b><br>첫 30초 분출을 하면 여기에 쌓입니다.</div>
+          <div class="cal" id="calCard">
+            <div class="cal-head">
+              <button class="cal-nav" id="calPrev" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+              <span class="cal-title" id="calTitle">—</span>
+              <button class="cal-nav" id="calNext" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+            </div>
+            <p class="cal-sum" id="calSummary">이번 달 활용 <b>0</b>회 · 완료 <b>0</b> · 중단 <b class="ab">0</b></p>
+            <div class="cal-wd" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="cal-det" id="calDetail" hidden></div>
+          </div>
+
+          <div class="logs">
+            <div class="logs-head"><span>최근 기록</span><span class="link" id="logCount">0건</span></div>
+            <ul id="logList"></ul>
+            <div class="empty" id="logEmpty"><b>아직 기록이 없어요.</b><br>첫 30초 분출을 하면 여기에 쌓입니다.</div>
+          </div>
         </div>
       </div>
     </section>
@@ -1090,6 +1190,22 @@ input{border:0;background:none;outline:none}
   }
   var state = load();
 
+  function normLog(l){
+    l = l || {};
+    var min = Math.max(0, +l.min || 0);
+    return {
+      id: String(l.id || ('l' + Math.random().toString(36).slice(2, 8))),
+      at: +l.at || Date.now(),
+      task: String(l.task || '과업').slice(0, 40),
+      min: min,
+      kw: Math.max(0, +l.kw || 0),
+      status: l.status === 'aborted' ? 'aborted' : 'completed',
+      stage: l.stage === 'burst' ? 'burst' : 'focus',
+      elapsedMin: Math.max(0, typeof l.elapsedMin === 'number' ? l.elapsedMin : min),
+      elapsedSec: Math.max(0, typeof l.elapsedSec === 'number' ? l.elapsedSec : Math.round(min * 60))
+    };
+  }
+
   function load(){
     var out = fresh();
     try{
@@ -1107,7 +1223,7 @@ input{border:0;background:none;outline:none}
       else out.primaryId = out.tasks[0].id;
       out.defaultMin = (d.defaultMin === 45) ? 45 : 25;
       if (d.days && typeof d.days === 'object') out.days = d.days;
-      if (Array.isArray(d.logs)) out.logs = d.logs.filter(function(l){ return l && typeof l.task === 'string'; }).slice(0, 80);
+      if (Array.isArray(d.logs)) out.logs = d.logs.filter(function(l){ return l && typeof l.task === 'string'; }).map(normLog).slice(0, 240);
       if (d.session && typeof d.session === 'object') out.session = d.session;
       return out;
     }catch(e){ return fresh(); }
@@ -1135,6 +1251,12 @@ input{border:0;background:none;outline:none}
     d.trans = +d.trans || 0; d.min = +d.min || 0; d.kw = +d.kw || 0;
     return d;
   }
+  function pushLog(entry){
+    var l = normLog(entry);
+    state.logs.unshift(l);
+    state.logs = state.logs.slice(0, 240);
+    return l;
+  }
   function streakCount(){
     var today = dayKey();
     var start = (state.days[today] && (state.days[today].trans > 0 || state.days[today].min > 0)) ? today : shiftKey(today, -1);
@@ -1156,6 +1278,134 @@ input{border:0;background:none;outline:none}
       out.days.push({key: k, trans: d.trans || 0, min: d.min || 0, kw: d.kw || 0});
     }
     return out;
+  }
+
+  /* ================= 월간 달력 ================= */
+  var calY = 0, calM = 0, calSel = null;
+  (function calInit(){ var t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); })();
+
+  function isAborted(l){ return l.status === 'aborted'; }
+  function logMinutes(l){ return isAborted(l) ? Math.max(0, l.elapsedMin) : Math.max(0, l.min); }
+  function progressText(l){
+    var m = logMinutes(l), s = Math.max(0, l.elapsedSec || 0);
+    if (m >= 1) return m + '분 진행';
+    if (s >= 60) return '1분 미만 진행';
+    return Math.max(1, Math.round(s)) + '초 진행';
+  }
+  function dayEntries(key){
+    return state.logs.filter(function(l){ return dayKey(new Date(l.at)) === key; })
+      .sort(function(a, b){ return b.at - a.at; });
+  }
+  function monthDays(y, m){
+    var out = {};
+    state.logs.forEach(function(l){
+      var d = new Date(l.at);
+      if (d.getFullYear() !== y || d.getMonth() !== m) return;
+      var k = dayKey(d);
+      var e = out[k] || (out[k] = {done: 0, ab: 0});
+      if (isAborted(l)) e.ab += 1; else e.done += 1;
+    });
+    /* 이 기능 이전에 쌓인 기록(days만 있고 상세 로그가 없는 날)도 완료일로 표시 */
+    Object.keys(state.days).forEach(function(k){
+      var p = k.split('-');
+      if (+p[0] !== y || (+p[1] - 1) !== m || out[k]) return;
+      var d = state.days[k] || {};
+      if (+d.min > 0) out[k] = {done: 1, ab: 0, legacy: true};
+    });
+    return out;
+  }
+  function calMonthIndex(){ return calY * 12 + calM; }
+
+  function renderCal(){
+    var now = new Date();
+    var curIdx = now.getFullYear() * 12 + now.getMonth();
+    var isCur = calMonthIndex() === curIdx;
+    $('#calTitle').textContent = calY + '년 ' + (calM + 1) + '월';
+    $('#calNext').disabled = calMonthIndex() >= curIdx;
+    $('#calPrev').disabled = calMonthIndex() <= curIdx - 36;
+
+    var map = monthDays(calY, calM);
+    var done = 0, ab = 0;
+    Object.keys(map).forEach(function(k){ done += map[k].done; ab += map[k].ab; });
+    var used = done + ab;
+    $('#calSummary').innerHTML = (isCur ? '이번 달' : (calM + 1) + '월') +
+      ' 활용 <b>' + used + '회</b> · 완료 <b>' + done + '</b> · 중단 <b class="ab">' + ab + '</b>';
+
+    var lead = new Date(calY, calM, 1).getDay();
+    var len = new Date(calY, calM + 1, 0).getDate();
+    var tk = dayKey();
+    var cells = '';
+    for(var s = 0; s < lead; s++) cells += '<div class="cald is-blank" aria-hidden="true"></div>';
+    for (var d = 1; d <= len; d++){
+      var key = calY + '-' + pad2(calM + 1) + '-' + pad2(d);
+      var e = map[key];
+      var cls = 'cald';
+      if (e && e.done) cls += ' has-done';
+      if (e && e.ab) cls += ' has-ab';
+      if (key === tk) cls += ' is-today';
+      if (key === calSel) cls += ' is-sel';
+      var label = (calM + 1) + '월 ' + d + '일';
+      if (e) label += ' · 완료 ' + e.done + ' · 중단 ' + e.ab;
+      cells += '<button class="' + cls + '" data-key="' + key + '" aria-label="' + label + '">' +
+        '<span class="cdn">' + d + '</span>' +
+        '<span class="cdots">' + (e && e.done ? '<i class="done"></i>' : '') +
+          (e && e.ab ? '<i class="ab"></i>' : '') + '</span></button>';
+    }
+    $('#calGrid').innerHTML = cells;
+    renderCalDetail();
+  }
+
+  function renderCalDetail(){
+    var box = $('#calDetail');
+    if (!calSel){ box.hidden = true; box.innerHTML = ''; return; }
+    var p = calSel.split('-');
+    var when = new Date(+p[0], +p[1] - 1, +p[2]);
+    var list = dayEntries(calSel);
+    var done = list.filter(function(l){ return !isAborted(l); }).length;
+    var ab = list.length - done;
+    var html = '<div class="cal-det-head"><span>' + (+p[1]) + '월 ' + (+p[2]) + '일 ' +
+      WD[when.getDay()] + '요일</span><em>' + (list.length ? '활용 ' + list.length + '회 · 완료 ' + done + ' · 중단 ' + ab : '기록 없음') +
+      '</em></div>';
+    if (!list.length){
+      html += '<p class="cal-det-empty">이 날은 기록이 없어요.</p>';
+    } else {
+      html += '<ul>' + list.map(function(l){
+        var t = new Date(l.at);
+        var bad = isAborted(l);
+        var tag = bad
+          ? (l.stage === 'burst' ? '분출 중 중단 · ' + Math.max(1, Math.round(l.elapsedSec || 0)) + '초' : '집중 중 중단 · ' + progressText(l))
+          : '완료 · ' + logMinutes(l) + '분';
+        return '<li class="' + (bad ? 'is-ab' : 'is-done') + '">' +
+          '<span class="cd-time">' + pad2(t.getHours()) + ':' + pad2(t.getMinutes()) + '</span>' +
+          '<span class="cd-task">' + esc(l.task) + '</span>' +
+          '<span class="cd-tag">' + tag + '</span></li>';
+      }).join('') + '</ul>';
+    }
+    box.innerHTML = html;
+    box.hidden = false;
+  }
+
+  function shiftCal(n){
+    var now = new Date();
+    var cur = now.getFullYear() * 12 + now.getMonth();
+    var next = calMonthIndex() + n;
+    if (next > cur || next < cur - 36) return;
+    calY = Math.floor(next / 12);
+    calM = next - calY * 12;
+    calSel = null;
+    renderCal();
+  }
+
+  function selectCalDay(key){
+    calSel = (calSel === key) ? null : key;
+    renderCal();
+    if (!calSel) return;
+    var box = $('#calDetail'), body = $('#logBody');
+    if (!box || !body) return;
+    var bb = box.getBoundingClientRect(), lb = body.getBoundingClientRect();
+    if (bb.bottom > lb.bottom - 8){
+      body.scrollBy({top: bb.bottom - lb.bottom + 14, behavior: reduceMotion ? 'auto' : 'smooth'});
+    }
   }
 
   /* ================= session ================= */
@@ -1210,8 +1460,8 @@ input{border:0;background:none;outline:none}
     var min = Math.round(s.total / 60), kw = kWof(min);
     if (!s.logId){
       s.logId = 'l' + Date.now();
-      state.logs.unshift({id: s.logId, at: Date.now(), task: s.taskName, min: min, kw: kw});
-      state.logs = state.logs.slice(0, 80);
+      pushLog({id: s.logId, at: Date.now(), task: s.taskName, min: min, kw: kw,
+               status: 'completed', stage: 'focus', elapsedMin: min, elapsedSec: min * 60});
       var d = ensureDay(dayKey());
       d.min += min; d.kw += kw;
     }
@@ -1219,6 +1469,21 @@ input{border:0;background:none;outline:none}
     saveNow();
     renderFocus(); renderLog(); renderHome();
     if (!silent) toast('완료 · +' + kw + ' kW 기록됐어요');
+  }
+  function abortFocus(){
+    var s = state.session;
+    if (!s || s.done) return;
+    var elapsedSec = Math.max(0, Math.round(s.total - sessionRemaining()));
+    var elapsedMin = Math.round(elapsedSec / 60);
+    pushLog({at: Date.now(), task: s.taskName, min: 0, kw: 0, status: 'aborted', stage: 'focus',
+             elapsedSec: elapsedSec, elapsedMin: elapsedMin});
+    stopTick();
+    state.session = null;
+    suppressFocusStart = true;   /* 중단하고 나가는 중에 자동 시작이 다시 걸리지 않도록 */
+    saveNow();
+    renderFocus(); renderLog(); renderHome();
+    toast('여기서 중단 · ' + (elapsedMin >= 1 ? elapsedMin + '분 진행으로 기록' : '1분 미만으로 기록'));
+    goTo('s-home');
   }
   function runTick(){
     stopTick();
@@ -1300,6 +1565,8 @@ input{border:0;background:none;outline:none}
     var want = (!s || s.done) ? svgPlay : (s.running ? svgPause : svgPlay);
     if (s && s.done) want = svgReplay;
     ic.innerHTML = want;
+    var stop = $('#abortBtn');
+    if (stop) stop.hidden = !(s && !s.done && !s.running);
   }
 
   function renderLog(){
@@ -1340,11 +1607,17 @@ input{border:0;background:none;outline:none}
         if (k === dayKey()) label = '오늘<br>' + pad2(dd.getHours()) + ':' + pad2(dd.getMinutes());
         else if (k === shiftKey(dayKey(), -1)) label = '어제<br>' + pad2(dd.getHours()) + ':' + pad2(dd.getMinutes());
         else label = pad2(dd.getMonth() + 1) + '.' + pad2(dd.getDate()) + '<br>' + pad2(dd.getHours()) + ':' + pad2(dd.getMinutes());
-        return '<li><span class="lt">' + label + '</span>' +
-          '<span class="log-b"><strong>' + esc(l.task) + '</strong><em>30초 분출 → ' + l.min + '분 딥워크</em></span>' +
-          '<span class="lkw">+' + l.kw + '</span></li>';
+        var bad = isAborted(l);
+        var meta = bad
+          ? (l.stage === 'burst' ? '분출 중 중단 · ' + Math.max(1, Math.round(l.elapsedSec || 0)) + '초' : '집중 중 중단 · ' + progressText(l))
+          : '30초 분출 → ' + l.min + '분 딥워크';
+        var right = bad ? '<span class="lkw is-ab">중단</span>' : '<span class="lkw">+' + l.kw + '</span>';
+        return '<li' + (bad ? ' class="is-ab"' : '') + '><span class="lt">' + label + '</span>' +
+          '<span class="log-b"><strong>' + esc(l.task) + '</strong><em>' + meta + '</em></span>' +
+          right + '</li>';
       }).join('');
     }
+    renderCal();
   }
   function esc(t){
     return String(t).replace(/[&<>"']/g, function(c){
@@ -1397,7 +1670,7 @@ input{border:0;background:none;outline:none}
   }
 
   /* ================= burst flow ================= */
-  var burstLeft = 30, burstTimer = null, burstLive = false;
+  var burstLeft = 30, burstTimer = null, burstLive = false, burstStartAt = 0;
   var dialArc = $('#dialArc');
   var DIAL_C = 2 * Math.PI * 136;
   dialArc.style.strokeDasharray = String(DIAL_C);
@@ -1418,6 +1691,7 @@ input{border:0;background:none;outline:none}
   function startBurst(){
     if (burstLive) return;
     burstLive = true;
+    burstStartAt = Date.now();
     burstLeft = 30;
     paintBurst();
     clearInterval(burstTimer);
@@ -1431,7 +1705,7 @@ input{border:0;background:none;outline:none}
   }
   function finishBurst(){
     clearInterval(burstTimer); burstTimer = null;
-    burstLive = false;
+    burstLive = false; burstStartAt = 0;
     var d = ensureDay(dayKey());
     d.trans += 1;
     save();
@@ -1446,9 +1720,19 @@ input{border:0;background:none;outline:none}
   }
   function cancelBurst(){
     if (!burstLive) return;
+    var held = burstStartAt ? (Date.now() - burstStartAt) / 1000 : 0;
     clearInterval(burstTimer); burstTimer = null;
-    burstLive = false; burstLeft = 30;
+    burstLive = false; burstLeft = 30; burstStartAt = 0;
     paintBurst();
+    /* 30초를 채우지 않고 빠져나간 시도 — 3초 이상 머물렀다면 중단으로 남긴다 */
+    if (held >= 3) recordBurstAbort(held);
+  }
+  function recordBurstAbort(sec){
+    var name = (state.session && state.session.taskName) || primaryTask().name;
+    pushLog({at: Date.now(), task: name, min: 0, kw: 0, status: 'aborted', stage: 'burst',
+             elapsedSec: Math.round(sec), elapsedMin: 0});
+    save();
+    renderLog(); renderHome();
   }
 
   function nearSection(id, ratio){
@@ -1458,7 +1742,7 @@ input{border:0;background:none;outline:none}
     return (visible / h) >= ratio;
   }
 
-  var burstSeen = false, focusSeen = false;
+  var burstSeen = false, focusSeen = false, suppressFocusStart = false;
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(en){
       var id = en.target.id;
@@ -1477,6 +1761,7 @@ input{border:0;background:none;outline:none}
           onFocusVisible();
         } else if (en.intersectionRatio < 0.25){
           focusSeen = false;
+          suppressFocusStart = false;
         }
       }
     });
@@ -1492,6 +1777,7 @@ input{border:0;background:none;outline:none}
   $$('.screen').forEach(function(s){ navIo.observe(s); });
 
   function onFocusVisible(){
+    if (suppressFocusStart) return;
     var s = state.session;
     if (!s){
       startSession(primaryTask(), primaryTask().min || state.defaultMin);
@@ -1523,6 +1809,18 @@ input{border:0;background:none;outline:none}
       return;
     }
     if (s.running) pauseSession(); else resumeSession();
+  });
+
+  $('#abortBtn').addEventListener('click', abortFocus);
+
+  /* 성과 · 월간 달력 */
+  $('#calPrev').addEventListener('click', function(){ shiftCal(-1); });
+  $('#calNext').addEventListener('click', function(){ shiftCal(1); });
+  $('#calGrid').addEventListener('click', function(e){
+    var b = e.target.closest('.cald');
+    if (!b || b.classList.contains('is-blank')) return;
+    var key = b.getAttribute('data-key');
+    if (key) selectCalDay(key);
   });
 
   /* sheet */
@@ -1729,17 +2027,18 @@ input{border:0;background:none;outline:none}
   /* keep PWA / test helpers */
   window.volt = {
     go: goTo, state: function(){ return state; },
-    mock: function(remaining, taskName){
+    mock: function(remaining, taskName, totalMin){
       var t = primaryTask();
-      if (!state.session) startSession(t, state.defaultMin);
+      if (!state.session || state.session.done) startSession(t, totalMin || t.min || state.defaultMin);
       var s = state.session;
       s.taskName = taskName || s.taskName;
       s.total = Math.round(s.total);
-      s.remaining = remaining;
-      s.endsAt = Date.now() + remaining * 1000;
+      s.remaining = Math.max(1, Math.round(remaining));
+      s.endsAt = Date.now() + s.remaining * 1000;
       s.running = true;
       runTick(); renderFocus();
     },
+    cal: function(){ return {y: calY, m: calM, sel: calSel}; },
     reset: function(){ localStorage.removeItem(KEY); state = fresh(); renderAll(); },
     section: currentSection
   };
