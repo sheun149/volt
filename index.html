@@ -1714,7 +1714,7 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
   var SND_LEVEL = 0.9;
   var AC = null, KIT = null, sndUnlocked = false, sndDead = false;
   var sndPending = false, sndBus = null, sndBusEnd = null, sndLockAt = 0, focusHandoffAt = 0;
-  var sndCount = { impact: 0, beat: 0, climax: 0, lock: 0 };
+  var sndCount = { impact: 0, beat: 0, sweep: 0, climax: 0, lock: 0 };
 
   function sndNoise(c, sec){
     var n = Math.max(1, Math.floor(c.sampleRate * sec));
@@ -1818,6 +1818,40 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
       var g2 = c.createGain();
       g2.gain.setValueAtTime(0.0001, t);
       g2.gain.exponentialRampToValueAtTime(0.19, t + dur * 0.6);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(lp); lp.connect(g2); g2.connect(out);
+      osc.start(t); osc.stop(t + dur + 0.02);
+    };
+
+    /* 마디 경계로 '휙' 올라가 첫 박 킥에 착지하는 리드미컬 업-스윕 */
+    kit.sweep = function(out, t, dur, o){
+      o = o || {};
+      dur = dur || 0.72;
+      var f0 = o.f0 || 320, f1 = o.f1 || 3400;
+      var peak = o.gain == null ? 0.45 : o.gain;
+      var src = c.createBufferSource(); src.buffer = noise;
+      var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.3;
+      bp.frequency.setValueAtTime(f0, t);
+      bp.frequency.exponentialRampToValueAtTime(f1, t + dur * 0.96);
+      var g = c.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak * 0.12, t + dur * 0.12);   /* 빠른 어택 */
+      g.gain.linearRampToValueAtTime(peak * 0.5, t + dur * 0.6);          /* 끝까지 조여 올라간다 */
+      g.gain.linearRampToValueAtTime(peak, t + dur * 0.93);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);   /* 착지 박에서 딱 끊긴다 */
+      src.connect(bp); bp.connect(g); g.connect(out);
+      src.start(t); src.stop(t + dur + 0.02);
+
+      var osc = c.createOscillator(); osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f0 * 0.34, t);
+      osc.frequency.exponentialRampToValueAtTime(470, t + dur * 0.94);
+      var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 5;
+      lp.frequency.setValueAtTime(420, t);
+      lp.frequency.exponentialRampToValueAtTime(2200, t + dur * 0.92);
+      var g2 = c.createGain();
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.exponentialRampToValueAtTime(peak * 0.1, t + dur * 0.12);
+      g2.gain.linearRampToValueAtTime(peak * 0.4, t + dur * 0.9);
       g2.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       osc.connect(lp); lp.connect(g2); g2.connect(out);
       osc.start(t); osc.stop(t + dur + 0.02);
@@ -1928,9 +1962,22 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
     return kit;
   }
 
+  /* 분출 도중 '휙' 업-스윕: 16박(6.4초) 마디 경계마다 그 첫 박에 착지한다 */
+  var SWEEP_BAR = 16, SWEEP_BEAT = 0.4, SWEEP_N = 75, SWEEP_DUR = 0.72;
+  function burstSweeps(fromSec){
+    var out = [], t = 0, back = SWEEP_DUR - 0.03;
+    for (var i = SWEEP_BAR; i < SWEEP_N; i += SWEEP_BAR){
+      t = i * SWEEP_BEAT;                   /* 마디 첫 박(= 착지 시각) */
+      if (t - back < fromSec) continue;      /* 이미 지나간 경계는 건너뛴다 */
+      out.push(i);
+    }
+    return out;
+  }
+
   /* 30초 분출 시퀀스: 임팩트 → 150 BPM → 마지막 5초 클라이맥스 */
-  function schedBurst(kit, out, t0, fromSec){
+  function schedBurst(kit, out, t0, fromSec, opt){
     fromSec = Math.max(0, Math.min(29.9, fromSec || 0));
+    var sweepGain = opt && opt.sweepGain != null ? +opt.sweepGain : 1;
     var BEAT = 0.4, N = 75, riff = [55, 55, 82.41, 55];
     var base = t0 - fromSec;              /* 분출 시작 시각을 0으로 둔 절대 타임라인 */
     if (fromSec < 1.2){
@@ -1939,6 +1986,14 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
       kit.turbine(out, t0 + 0.02, 0.85);
       kit.hat(out, t0 + 0.03, { gain: 0.17, hp: 5000, dur: 0.09 });
     }
+    /* 마디 경계 업-스윕 — 비트 직전 0.72초 동안 320→3400Hz로 올라가 첫 박 킥에 착지 */
+    var sw = sweepGain > 0 ? burstSweeps(fromSec) : [];
+    for (var s = 0; s < sw.length; s++){
+      var land = base + sw[s] * BEAT;
+      var boost = sw[s] >= 63 ? 1.12 : 1;    /* 빌드업으로 가는 마디는 조금 더 세게 */
+      kit.sweep(out, land - SWEEP_DUR, SWEEP_DUR, { f0: 320, f1: 3400, gain: 0.45 * boost * sweepGain });
+    }
+
     var i0 = Math.ceil(fromSec / BEAT);
     for (var i = i0; i < N; i++){
       var t = base + i * BEAT;
@@ -2024,6 +2079,7 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
     schedBurst(KIT, bus, t0, fromSec);
     sndCount.impact += fromSec < 1.2 ? 1 : 0;
     sndCount.beat += 75 - Math.ceil(fromSec / 0.4);
+    sndCount.sweep += burstSweeps(fromSec).length;
     sndCount.climax += (30 - 0.42 - fromSec) > 0 ? 1 : 0;
     sndLive(true);
     clearTimeout(sndBusEnd);
@@ -2095,7 +2151,7 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
   }
 
   /* 효과음 렌더 검증용 (OfflineAudioContext) */
-  function sndRender(which, sec){
+  function sndRender(which, sec, opt){
     var O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     if (!O) return Promise.resolve(null);
     var sr = 44100;
@@ -2103,7 +2159,7 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
     var off = new O(2, Math.ceil(sr * dur), sr);
     var kit = makeKit(off);
     var bus = off.createGain(); bus.gain.value = 1; bus.connect(kit.master);
-    if (which === 'lock') schedLock(kit, bus, 0.02); else schedBurst(kit, bus, 0.02);
+    if (which === 'lock') schedLock(kit, bus, 0.02); else schedBurst(kit, bus, 0.02, 0, opt);
     return off.startRendering().then(function(buf){
       var L = buf.getChannelData(0), R = buf.getChannelData(1);
       var win = Math.floor(sr * 0.25), out = [], peak = 0, sum = 0, nan = 0;
@@ -2146,6 +2202,8 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
   }
   function startBurst(){
     if (burstLive) return;
+    /* 30초를 채운 뒤 집중으로 넘어가는 스크롤에서 다시 걸리지 않도록 */
+    if (focusHandoffAt && Date.now() - focusHandoffAt < 1500) return;
     burstLive = true;
     burstStartAt = Date.now();
     burstLeft = 30;
@@ -2508,7 +2566,8 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
         on: sndOn, state: AC ? AC.state : 'none', unlocked: sndUnlocked,
         playing: !!sndBus, pending: sndPending,
         level: sndOn ? SND_LEVEL : 0,
-        counts: { impact: sndCount.impact, beat: sndCount.beat, climax: sndCount.climax, lock: sndCount.lock }
+        counts: { impact: sndCount.impact, beat: sndCount.beat, sweep: sndCount.sweep,
+                  climax: sndCount.climax, lock: sndCount.lock }
       };
     },
     toggleSound: function(v){ sndSet(v === undefined ? !sndOn : v); return sndOn; },
