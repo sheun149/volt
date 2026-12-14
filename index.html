@@ -1929,14 +1929,19 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
   }
 
   /* 30초 분출 시퀀스: 임팩트 → 150 BPM → 마지막 5초 클라이맥스 */
-  function schedBurst(kit, out, t0){
+  function schedBurst(kit, out, t0, fromSec){
+    fromSec = Math.max(0, Math.min(29.9, fromSec || 0));
     var BEAT = 0.4, N = 75, riff = [55, 55, 82.41, 55];
-    kit.sub(out, t0, { f0: 108, f1: 36, dur: 0.9, gain: 1 });
-    kit.kick(out, t0, { f0: 148, f1: 46, dur: 0.34, gain: 0.95 });
-    kit.turbine(out, t0 + 0.02, 0.85);
-    kit.hat(out, t0 + 0.03, { gain: 0.17, hp: 5000, dur: 0.09 });
-    for (var i = 0; i < N; i++){
-      var t = t0 + i * BEAT;
+    var base = t0 - fromSec;              /* 분출 시작 시각을 0으로 둔 절대 타임라인 */
+    if (fromSec < 1.2){
+      kit.sub(out, t0, { f0: 108, f1: 36, dur: 0.9, gain: 1 });
+      kit.kick(out, t0, { f0: 148, f1: 46, dur: 0.34, gain: 0.95 });
+      kit.turbine(out, t0 + 0.02, 0.85);
+      kit.hat(out, t0 + 0.03, { gain: 0.17, hp: 5000, dur: 0.09 });
+    }
+    var i0 = Math.ceil(fromSec / BEAT);
+    for (var i = i0; i < N; i++){
+      var t = base + i * BEAT;
       var late = i >= 63, k = i - 63;
       var accent = (i % 4 === 0) ? 1 : 0.7;
       kit.kick(out, t, { f0: 132, f1: 44, dur: 0.27, gain: 0.86 * accent * (late ? 1.14 : 1) });
@@ -1948,11 +1953,13 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
       if (late && k >= 6) kit.hat(out, t + 0.1, { gain: 0.12, hp: 8400, dur: 0.035 });
       if (late && k >= 9) kit.snare(out, t + 0.2, { gain: 0.15 });
     }
-    var tc = t0 + N * BEAT - 0.42;
-    kit.sub(out, tc, { f0: 92, f1: 32, dur: 0.95, gain: 1 });
-    kit.crash(out, tc, 1.15, 0.2);
-    kit.chord(out, tc, [110, 164.81, 220, 329.63], { dur: 1.1, gain: 0.07, cut: 3000 });
-    return tc + 1.2;
+    var tc = base + N * BEAT - 0.42;
+    if (tc >= t0 - 0.1){
+      kit.sub(out, tc, { f0: 92, f1: 32, dur: 0.95, gain: 1 });
+      kit.crash(out, tc, 1.15, 0.2);
+      kit.chord(out, tc, [110, 164.81, 220, 329.63], { dur: 1.1, gain: 0.07, cut: 3000 });
+    }
+    return Math.max(tc + 1.2, t0 + 0.5);
   }
 
   /* 집중 진입 '록인' 코드 */
@@ -2007,19 +2014,23 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
     document.body.classList.toggle('snd-live', !!v);
   }
 
-  function sndPlayBurst(){
+  function sndPlayBurst(fromSec){
     var k = sndEnsure(); if (!k || AC.state !== 'running') return;
     sndStopBurst();
+    fromSec = Math.max(0, Math.min(29.9, fromSec || 0));
     var bus = AC.createGain(); bus.gain.value = 1; bus.connect(KIT.master);
     sndBus = bus;
-    var t0 = AC.currentTime + 0.08;
-    schedBurst(KIT, bus, t0);
-    sndCount.impact += 1; sndCount.beat += 75; sndCount.climax += 1;
+    var t0 = AC.currentTime + 0.06;
+    schedBurst(KIT, bus, t0, fromSec);
+    sndCount.impact += fromSec < 1.2 ? 1 : 0;
+    sndCount.beat += 75 - Math.ceil(fromSec / 0.4);
+    sndCount.climax += (30 - 0.42 - fromSec) > 0 ? 1 : 0;
     sndLive(true);
     clearTimeout(sndBusEnd);
+    var leftMs = Math.max(1200, (30.4 - fromSec) * 1000);
     sndBusEnd = setTimeout(function(){
       if (sndBus === bus){ try { bus.disconnect(); } catch(e){} sndBus = null; sndLive(false); }
-    }, 31500);
+    }, leftMs);
   }
 
   function sndEnterBurst(){
@@ -2073,7 +2084,13 @@ body.snd-live .soundbtn::after{content:'';position:absolute;left:3px;top:3px;rig
     sndOn = !!v;
     try { localStorage.setItem(SKEY, sndOn ? 'on' : 'off'); } catch(e){}
     if (KIT) KIT.setLevel(sndOn ? SND_LEVEL : 0);
-    if (sndOn) sndUnlock(); else sndStopBurst();
+    if (sndOn){
+      sndUnlock();
+      /* 분출 도중 다시 켜면 남은 비트를 화면 박자에 맞춰 이어 붙인다 */
+      if (burstLive && !sndBus) sndPlayBurst(burstStartAt ? (Date.now() - burstStartAt) / 1000 : 0);
+    } else {
+      sndStopBurst();
+    }
     sndApply();
   }
 
