@@ -1,5 +1,5 @@
 /* VOLT service worker — network-first, cache fallback */
-const CACHE = 'volt-v2';
+const CACHE = 'volt-v3';
 const ASSETS = [
   './',
   './index.html',
